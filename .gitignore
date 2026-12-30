@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+*.o
+*.out
+
+__pycache__/
+*.pyc

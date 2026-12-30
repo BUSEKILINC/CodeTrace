@@ -1,0 +1,14 @@
+name: Native GCC and GDB smoke test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated native image
+        run: docker build -t codetrace-native:1.3 native
+      - name: Verify actual GCC and GDB
+        run: python3 native/smoke.py

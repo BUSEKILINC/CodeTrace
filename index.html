@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11141b">
+<meta name="description" content="An interactive, Turkish-language C data structures and algorithms learning lab. Explore 27 lessons with step-by-step traces, memory and Call Stack visualizations.">
+<meta property="og:title" content="CodeTrace — Interactive C Lab">
+<meta property="og:description" content="Learn data structures and algorithms visually, one execution step at a time.">
+<meta property="og:type" content="website">
+<title>CodeTrace — Interactive C Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23181920'/%3E%3Cpath d='m17 22-10 10 10 10m30-20 10 10-10 10M38 15 26 49' fill='none' stroke='%236ee7b7' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><button class="icon-btn mobile-nav" id="menuBtn" aria-label="Ders menüsünü aç">☰</button><span class="brand-icon">⌘</span><span>code<span class="brand-accent">trace.</span></span></div>
+ <div class="top-center"><span class="tag">C</span> Interactive C Lab <span class="top-divider"></span> <span class="muted">Data Structures & Algorithms</span></div>
+ <div class="top-right"><button id="labOpenBtn" class="primary-btn compact">‹/› C Code Lab</button><button id="helpBtn" class="subtle-btn" aria-label="Kullanım kılavuzu">? <span>Yardım</span></button><span id="progressTop" class="progress-top">0 / 27 ders</span></div>
+</header>
+<div class="shell">
+ <aside class="sidebar" id="sidebar">
+  <div class="side-title"><span>KURSLAR</span><span>5 MODÜL</span></div>
+  <div class="progress-mini"><div class="progress-track"><i id="progressFill"></i></div><p><span>İlerlemen</span> <b id="progressPercent">0%</b></p></div>
+  <div class="sidebar-search"><span aria-hidden="true">⌕</span><input id="lessonSearch" type="search" placeholder="Ders ara..." aria-label="Ders ara" autocomplete="off"></div>
+  <div class="study-nav"><button id="practiceOpenBtn" class="study-nav-btn"><span>⌨</span> Kod Atölyesi</button><button id="analyticsOpenBtn" class="study-nav-btn"><span>▥</span> Öğrenme Analizi</button></div><nav id="navigation" aria-label="Dersler"></nav>
+  <div class="sidebar-footer"><span class="online-dot"></span> Tarayıcıda çalışır <small>v1.3 · Öğrenme platformu</small></div>
+ </aside>
+ <main id="main"><div id="lessonView">
+  <div class="lesson-header">
+   <div class="crumb" id="breadcrumb"></div>
+   <div class="lesson-heading"><div><h1 id="lessonTitle"></h1><p id="lessonSubtitle"></p></div><div class="lesson-heading-actions"><button id="shareBtn" class="outline-btn" aria-label="Ders bağlantısını kopyala" title="Ders bağlantısını kopyala">🔗 <span>Paylaş</span></button><button id="completeBtn" class="outline-btn">✓ Dersi tamamla</button></div></div>
+  </div>
+  <section class="lesson-note" aria-label="Ders özeti"><span class="note-icon">✳</span><div><b id="lessonSummary"></b><p id="lessonRule"></p></div></section>
+  <section class="workspace">
+   <div class="panel code-panel">
+    <div class="panel-header"><div class="panel-title"><span class="panel-icon">‹/›</span><h2>C Source</h2><span class="mini-tag">C11</span></div><div class="panel-actions"><button id="editCodeBtn" class="subtle-btn" hidden>Kodu dene</button><button id="openLessonLabBtn" class="subtle-btn" hidden>Lab’da aç</button><button id="downloadCBtn" class="subtle-btn" hidden title="Tam derlenebilir C örneğini indir">↓ .c</button><button id="copyBtn" class="icon-btn" title="Kodu kopyala" aria-label="Kodu kopyala">▢</button></div></div>
+    <div id="codeLines" class="code-lines" tabindex="0" aria-label="C kaynak kodu"></div>
+    <div class="code-footer" id="codeFooter"><span class="online-dot"></span><span>Adım simülasyonu</span><span class="right muted" id="lineStatus">Hazır</span></div>
+   </div>
+   <div class="panel visual-panel">
+    <div class="panel-header"><div class="panel-title"><span class="panel-icon">◈</span><h2>Visualization</h2></div><span class="live-badge" id="visualBadge">● Hazır</span></div>
+    <form class="inputbar" id="inputForm"><label for="valuesInput" id="valuesLabel">Değerler</label><input id="valuesInput" autocomplete="off" aria-label="Girdi değerleri"><input id="targetInput" type="number" min="-9999" max="9999" aria-label="Hedef sayı" placeholder="Hedef" hidden><select id="modeSelect" aria-label="Simülasyon modu" hidden></select><button class="primary-btn compact" type="submit">Uygula</button><button type="button" class="icon-btn" id="randomBtn" title="Rastgele örnek" aria-label="Rastgele örnek">⟳</button></form>
+    <div id="errorBox" class="error" role="alert" hidden></div>
+    <div class="visual-stage" id="visualStage" aria-label="Algoritma görselleştirmesi"></div>
+    <div class="legend" id="legend"></div>
+    <div class="timeline">
+      <div class="timeline-meta"><span id="stepLabel">Adım 1</span><span id="stepTotal"></span></div>
+      <input type="range" id="scrubber" min="0" max="1" step="1" value="0" aria-label="Simülasyon adımı">
+      <div class="play-controls"><button id="resetBtn" class="icon-btn" title="Başa dön" aria-label="Başa dön">↺</button><button id="prevBtn" class="icon-btn" title="Önceki adım" aria-label="Önceki adım">‹</button><button id="playBtn" class="play-btn" aria-label="Oynat">▶</button><button id="nextBtn" class="icon-btn" title="Sonraki adım" aria-label="Sonraki adım">›</button><span class="control-divider"></span><select id="speedSelect" aria-label="Oynatma hızı"><option value="1600">0.5×</option><option value="800" selected>1×</option><option value="400">2×</option></select><button id="nextStepBtn" class="outline-btn next-step">Sonraki adım</button></div>
+    </div>
+   </div>
+  </section>
+  <section class="inspector">
+   <div class="panel explain-panel"><div class="panel-header"><div class="panel-title"><span class="panel-icon">✦</span><h2>Ne oluyor?</h2></div><span id="eventBadge" class="mini-tag"></span></div><div class="explain-content" aria-live="polite"><h3 id="explainTitle"></h3><p id="explainText"></p><div class="context-box" id="contextBox"></div></div></div>
+   <div class="panel stack-panel"><div class="panel-header"><div class="panel-title"><span class="panel-icon">▤</span><h2>Call Stack / State</h2></div><span id="stackCount" class="mini-tag">0</span></div><div id="stackContent" class="stack-content"></div></div>
+   <div class="panel output-panel"><div class="panel-header"><div class="panel-title"><span class="panel-icon">›_</span><h2>Output</h2></div></div><div id="outputContent" class="output-content" aria-live="polite"></div><div id="metricsContent" class="metrics-content"></div></div>
+  </section>
+  <section class="deep-inspector">
+   <div class="panel" id="memoryPanel"><div class="panel-header"><div class="panel-title"><span class="panel-icon">▦</span><h2>Memory Inspector</h2></div><span class="mini-tag">Temsili adresler</span></div><div class="memory-body" id="memoryBody"></div></div>
+   <div class="panel trace-panel"><div class="panel-header"><div class="panel-title"><span class="panel-icon">≡</span><h2>Çalışma günlüğü</h2></div><select id="eventFilter" aria-label="Olay türüne göre filtrele"><option value="">Tüm adımlar</option></select></div><div id="eventList" class="event-list" aria-label="Adım listesi"></div></div>
+  </section>
+  <section class="practice panel" id="practicePanel"><div><span class="eyebrow">MINI PRACTICE</span><h2 id="quizQuestion"></h2><p>Önce düşün, sonra cevabını kontrol et.</p></div><div id="quizChoices" class="quiz-choices"></div><p id="quizResult" hidden></p><button id="lessonExerciseBtn" class="outline-btn compact">Kod alıştırmasına geç →</button></section>
+  <footer class="lesson-footer"><button class="outline-btn" id="prevLesson">Önceki ders</button><span id="lessonNumber"></span><button class="primary-btn" id="nextLesson">Sonraki ders</button></footer>
+ </div>
+<section id="labView" hidden>
+ <div class="lesson-header"><div class="crumb">CodeTrace / C Code Lab</div><div class="lesson-heading"><div><h1>C Code Lab</h1><p>Kendi C kodunu yaz. Çalışan satırı, çağrıları, değişkenleri ve çıktıyı adım adım incele.</p></div><button class="outline-btn" id="labClose">← Derslere dön</button></div></div>
+ <div class="lesson-note"><span class="note-icon">‹/›</span><div><b>Tarayıcıda sınırlı C yorumlayıcı</b><p>int, struct, pointer, array, döngüler, recursion, printf, scanf(%d), malloc/free desteklenir. Bu tam bir C derleyicisi değildir; adresler temsilidir. <a href="#labScope">Destek kapsamı</a></p></div></div>
+ <div class="lab-grid">
+  <section class="panel lab-editor"><div class="panel-header"><div class="panel-title"><span class="panel-icon">‹/›</span><h2>Kaynak kod</h2></div><button id="labDownload" class="subtle-btn">↓ .c</button></div>
+   <div class="lab-tools"><select id="labDemo" aria-label="Hazır C örneği"></select><button id="labLoad" class="outline-btn">Örneği yükle</button></div>
+   <textarea id="labSource" spellcheck="false" aria-label="C kaynak kodunu yaz" placeholder="int main() { ... }"></textarea>
+   <div class="lab-input"><label for="labInput">stdin (scanf için)</label><input id="labInput" placeholder="Örn. 7 12" autocomplete="off"></div>
+   <div class="lab-tools"><button id="labRun" class="primary-btn">▶ Çalıştır ve animasyon oluştur</button><button id="labCancel" class="outline-btn" hidden>İptal</button><span id="labStatus" role="status" class="lab-status">Hazır</span></div>
+   <div id="labError" class="error" role="alert" hidden></div><div id="labDiagnostic" class="study-diagnostic" hidden></div>
+  </section>
+  <section class="panel lab-trace"><div class="panel-header"><div class="panel-title"><span class="panel-icon">▶</span><h2>Yürütme izi</h2></div><span id="labStep" class="mini-tag">0 / 0</span></div>
+    <div id="labTraceCode" class="lab-code" tabindex="0" aria-label="Aktif kaynak satırı"></div>
+    <div class="lab-timeline"><input id="labTimeline" type="range" min="0" max="0" value="0" aria-label="Kod yürütme adımı"><div class="lab-tools"><button id="labReset" class="icon-btn" aria-label="Başa dön">↺</button><button id="labBack" class="outline-btn">←</button><button id="labPlay" class="primary-btn">▶ Oynat</button><button id="labNext" class="outline-btn">→</button><select id="labSpeed" aria-label="Hız"><option value="1300">0.5×</option><option value="700" selected>1×</option><option value="250">3×</option></select></div></div>
+    <div class="lab-explanation"><span id="labEvent" class="mini-tag">Hazır</span><p id="labExplain" aria-live="polite">Kodu çalıştırınca adımlar burada anlatılacak.</p></div>
+  </section>
+  <section class="panel"><div class="panel-header"><div class="panel-title"><span class="panel-icon">▤</span><h2>Call Stack / Variables</h2></div><span class="mini-tag">Aktif çağrı üstte</span></div><div id="labStack" class="lab-inspector"></div></section>
+  <section class="panel"><div class="panel-header"><div class="panel-title"><span class="panel-icon">◈</span><h2>Pointer / Struct memory</h2></div><span class="mini-tag">Temsili</span></div><div id="labMemory" class="lab-inspector"></div></section>
+  <section class="panel lab-output"><div class="panel-header"><div class="panel-title"><span class="panel-icon">›_</span><h2>Output</h2></div><label class="lab-exam-toggle"><input id="labExam" type="checkbox"> Sınav modu</label></div><pre id="labOutput" class="lab-console" aria-live="polite">—</pre><div id="labExamBox" class="lab-exam" hidden><label for="labGuess">Programın final çıktısını tahmin et</label><textarea id="labGuess" rows="2" placeholder="Çıktını yaz…"></textarea><button id="labCheck" class="primary-btn">Tahmini kontrol et</button><p id="labAnswerFeedback" aria-live="polite"></p></div></section>
+ </div>
+ <section class="panel native-panel" id="nativePanel">
+ <div class="panel-header"><div class="panel-title"><span class="panel-icon">▣</span><h2>Native C · GCC &amp; GDB</h2></div><span class="mini-tag">Yerel / isteğe bağlı</span></div>
+ <div class="native-intro"><p>Gerçek C11 derleyicisi ve debugger. Kaynak kodu yalnızca kendi bilgisayarındaki izole Docker container içinde çalıştır. GitHub Pages ve tek dosyalık önizleme bu mod için sunucu sağlamaz.</p><div class="lab-tools"><button id="nativeConnect" class="outline-btn">Bağlantıyı kontrol et</button><select id="nativeMode" aria-label="Native yürütme modu"><option value="run">GCC derle ve çalıştır</option><option value="debug">GCC + GDB adım izi</option></select><button id="nativeRun" class="primary-btn" disabled>▶ Native çalıştır</button><span id="nativeStatus" role="status" class="lab-status"></span></div><details><summary>Mac / Windows / Linux yerel kurulum</summary><p>Docker çalışıyorken GitHub paketini aç, proje klasöründe terminalden:</p><pre>docker build -t codetrace-native:1.3 native
+python3 native/server.py</pre><p>Tarayıcıda <code>http://127.0.0.1:8765</code> adresini aç. Native modda internet bağlantısı ve host dosya erişimi container'a kapalıdır. GDB ptrace izni yoksa debugger hatası gösterir; güvenlik ayarlarını gevşetme. İlk Docker image oluşturma internet gerektirir.</p></details></div>
+ <div id="nativeResult" class="native-result" hidden><div class="native-result-grid"><div><h3>Gerçek stdout</h3><pre id="nativeOutput" class="lab-console"></pre></div><div><h3>Derleyici / çalışma mesajları</h3><pre id="nativeCompilerText"></pre><p id="nativeDiagnostic" class="study-diagnostic" hidden></p></div></div><div id="nativeTrace" hidden><div class="native-trace-tools"><button id="nativePrev" class="outline-btn">←</button><input type="range" id="nativeTimeline" min="0" max="0" value="0" aria-label="GDB adımı"><button id="nativeNext" class="outline-btn">→</button><span id="nativeFrameCount" class="mini-tag">0 / 0</span></div><div class="native-result-grid"><div id="nativeCode" class="lab-code"></div><div id="nativeStack" class="lab-inspector"></div></div><p class="study-disclosure">GDB snapshot'ları gerçek debugger değerleridir. En fazla 100 adım; stdout yalnızca yürütme sonrası gösterilir. Kütüphane kodu atlanabilir, compiler satır haritalaması nedeniyle aynı satır tekrar görünebilir.</p></div></div>
+</section>
+<details class="panel lab-scope" id="labScope"><summary>Desteklenen C kapsamı ve sınırlar</summary><p>Bu eğitim yorumlayıcısı 32-bit int, tek boyutlu diziler, temel struct/pointer kullanımı, fonksiyonlar, if/else, for/while/do, return, break/continue ve temel aritmetiği destekler. Standart C’nin tüm türleri, kütüphaneleri, printf biçimleri, pointer aritmetiği ve ön işlemcisi desteklenmez. Kod sıralama ve tür davranışları standart C’nin tüm ayrıntılarını modellemez. Hatalar ve davranışlar eğitim kapsamıyla sınırlıdır. Kod 24.000 karakter ve iz 1.200 adımla sınırlandırılır; büyük örnekleri küçült.</p><p>stdin ve çıktı simülasyondur. Sınav doğrulaması için indirdiğin .c dosyasını gerçek C11 derleyicisiyle de çalıştır.</p></details>
+</section>
+ <section id="studyView" hidden>
+ <div class="lesson-header"><div class="crumb">CodeTrace / Öğrenme</div><div class="lesson-heading"><div><h1 id="studyTitle">Kod Atölyesi</h1><p id="studySubtitle"></p></div><button class="outline-btn" id="studyClose">← Derslere dön</button></div></div>
+ <div class="study-tabs" role="tablist"><button id="studyPracticeTab" role="tab" class="selected" aria-selected="true">Kod alıştırmaları</button><button id="studyProgressTab" role="tab" aria-selected="false">Öğrenme analizi</button></div>
+ <section id="studyPractice" class="study-layout">
+  <aside class="panel study-bank-panel"><div class="panel-header"><h2>Alıştırmalar</h2><select id="studyFilter" aria-label="Modüle göre filtrele"><option value="all">Tümü</option><option value="0">Binary Trees</option><option value="1">Traversal</option><option value="2">BST & Heaps</option><option value="3">Elementary Sorting</option><option value="4">Efficient Sorting</option></select></div><div id="studyBank"></div></aside>
+  <div class="study-work">
+   <div class="panel study-description"><div class="study-challenge-head"><span id="studyLevel" class="mini-tag"></span><button id="studyLesson" class="subtle-btn">İlgili dersi aç ↗</button></div><h2 id="studyChallengeTitle"></h2><p id="studyGoal"></p><div class="study-signature"><small>İstenen fonksiyon</small><code id="studySignature"></code></div></div>
+   <div class="panel"><div class="panel-header"><h2>C çözümün</h2><div class="panel-actions"><button id="studyStarter" class="subtle-btn">Şablona dön</button><button id="studyBlank" class="subtle-btn">Boş editör</button></div></div>
+   <div class="study-editor-note">Yalnızca belirtilen fonksiyonu yaz. Test programı, gerekli başlıklar ve varsa Node tanımı otomatik eklenir.</div><textarea id="studyCode" spellcheck="false" aria-label="Alıştırma C kodu"></textarea><div class="lab-tools"><button id="studyRun" class="primary-btn">▶ Testleri çalıştır</button><button id="studyHint" class="outline-btn">İpucu</button><button id="studyLab" class="outline-btn">Lab’da izle</button><button id="studyReveal" class="subtle-btn">Çözümü göster</button><span id="studyRunStatus" role="status" class="lab-status"></span></div><p id="studyHintText" class="study-hint" aria-live="polite"></p><div id="studySolution" class="study-solution" hidden><b>Örnek çözüm</b><pre id="studySolutionCode"></pre><small>İpucu veya çözüm açılan denemeler bağımsız çözüm olarak kaydedilmez.</small></div></div>
+   <div class="panel"><div class="panel-header"><h2>Test sonuçları</h2><span id="studyResult" class="mini-tag" role="status"></span></div><div id="studyCases" class="study-cases"></div></div>
+  </div>
+ </section>
+ <section id="studyProgress" hidden><div id="studyMetrics" class="study-metrics"></div><div class="panel study-recommend"><h2>Bir sonraki çalışma</h2><p id="studyRecommend"></p><button id="studyRecommendBtn" class="primary-btn"></button></div><div class="panel"><div class="panel-header"><h2>Modül bazında ilerleme</h2><button id="studyExport" class="outline-btn compact">↓ Rapor (JSON)</button></div><div id="studyModuleRows"></div><p class="study-disclosure">Yüzdeler yalnızca denenen ders soruları ve kod alıştırmalarının son sonuçlarının eşit ağırlıklı ortalamasıdır. İlk deneme ve bağımsız en iyi sonuç ayrı gösterilir. Bu bir sınav notu veya bilimsel öğrenme ölçümü değildir.</p></div><p id="studyStorage" class="muted"></p></section>
+</section>
+</main>
+</div>
+<dialog id="codeDialog"><form method="dialog" class="dialog-head"><h2>Traversal kodunu dene</h2><button class="icon-btn" aria-label="Kapat">×</button></form><div class="dialog-body"><p>Sol çağrı, sağ çağrı ve printf satırlarını yeniden sıralayabilirsin. Bu eğitim motoru yalnızca bu C traversal şablonunu yorumlar; genel amaçlı C derleyicisi değildir.</p><textarea id="codeEditor" spellcheck="false" aria-label="Traversal C kodu"></textarea><p id="editorError" class="error" hidden></p><div class="dialog-actions"><button class="outline-btn" id="resetCode">Varsayılan kod</button><button class="primary-btn" id="applyCode">Kodu simüle et</button></div></div></dialog>
+<dialog id="helpDialog"><form method="dialog" class="dialog-head"><h2>CodeTrace nasıl kullanılır?</h2><button class="icon-btn" aria-label="Kapat">×</button></form><div class="dialog-body"><ol><li>Sol menüden bir ders seç.</li><li>Girdi değerlerini virgülle ayırarak düzenle ve Uygula'ya bas.</li><li>Oynat veya adımları tek tek ilerlet. Aktif satırı, düğümü ve çağrı yığınını birlikte izle.</li><li>Memory Inspector ile temsili pointer adreslerini incele. Çalışma günlüğünde Return veya Geri dönüş adımlarına doğrudan gidebilirsin.</li><li>Mini Practice ile mantığını kontrol et, dersi tamamla.</li></ol><p><strong>Klavye:</strong> ← / → adımlar, Space oynat/duraklat (metin alanı dışında).</p><p><strong>C örnekleri:</strong> Desteklenen algoritmalarda ↓ .c düğmesi, geçerli girdiyi kullanan tam derlenebilir C11 örneği indirir. Bu örneği kendi bilgisayarında derleyebilirsin.</p><p><strong>Not:</strong> Dersler algoritma simülasyonlarıdır. C Code Lab, sınırlı C sözdizimini yorumlayarak yazdığın kod için yeni adımlar üretir. Kod Atölyesi ile alıştırma yap, Öğrenme Analizi ile ilerlemeyi takip et. İsteğe bağlı yerel Native C modu GCC ve GDB kullanır.</p></div></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
